@@ -19,7 +19,7 @@ test
 
 __author__ = 'bejar'
 
-from amltlearn.feature_selection.unsupervised import LaplacianScore
+from kemlglearn.feature_selection.unsupervised import LaplacianScore
 
 from sklearn.datasets import make_blobs
 import pylab as pl
@@ -33,7 +33,7 @@ LS = LaplacianScore(n_neighbors=10, bandwidth=0.05)
 LS.fit(X)
 
 print(LS.scores_)
-best = LS.best_k_scores(2)
+best = LS._best_k_scores(2)
 print(best)
 
 fig = plt.figure()

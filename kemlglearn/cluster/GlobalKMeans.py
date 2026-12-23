@@ -39,13 +39,10 @@ class GlobalKMeans(BaseEstimator, ClusterMixin, TransformerMixin):
 
     """
 
-    def __init__(self, n_clusters, algorithm='classical'):
+    def __init__(self, n_clusters, algorithm='classical', radius=None):
         self.n_clusters = n_clusters
-        self.cluster_centers_ = None
-        self.labels_ = None
-        self.cluster_sizes_ = None
-        self.inertia_ = None
         self.algorithm = algorithm
+        self.radius = radius
 
     def fit(self, X):
         """
@@ -71,7 +68,7 @@ class GlobalKMeans(BaseEstimator, ClusterMixin, TransformerMixin):
         clasif = []
         for i in range(X.shape[0]):
             ncl, mdist = self._find_nearest_cluster(X[i].reshape(1, -1), self.cluster_centers_)
-            if mdist <= self.radius:
+            if self.radius is None or mdist <= self.radius:
                 clasif.append(ncl)
             else:
                 clasif.append(-1)
@@ -90,7 +87,7 @@ class GlobalKMeans(BaseEstimator, ClusterMixin, TransformerMixin):
         centroids.shape = (1, X.shape[1])
 
         for i in range(2, self.n_clusters + 1):
-            mininertia = np.infty
+            mininertia = np.inf
             for j in range(X.shape[0]):
                 newcentroids = np.vstack((centroids, X[j]))
                 # print newcentroids.shape
@@ -146,7 +143,7 @@ class GlobalKMeans(BaseEstimator, ClusterMixin, TransformerMixin):
         :param centroids:
         :return:
         """
-        minsum = np.infty
+        minsum = np.inf
         candCentroid = None
 
         # Compute the first candidate to new centroid

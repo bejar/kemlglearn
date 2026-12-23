@@ -16,7 +16,7 @@ KMedoidsFlexible
 """
 from sklearn.base import BaseEstimator, ClusterMixin, TransformerMixin
 from sklearn.metrics.pairwise import euclidean_distances
-from numpy.random import choice
+from sklearn.utils import check_random_state
 import numpy as np
 
 __author__ = 'bejar'
@@ -41,13 +41,10 @@ class KMedoidsFlexible(BaseEstimator, ClusterMixin, TransformerMixin):
     """
 
     def __init__(self, n_clusters=3, max_iter=50, distance=euclidean_distances, random_state=None):
-        self.cluster_medoids_ = None
-        self.labels_ = None
-        self.distance_ = distance
-        self.nclusters_ = n_clusters
-        self.max_iter_ = max_iter
-        self.distance_matrix_ = None
-        self.random_ = random_state
+        self.n_clusters = n_clusters
+        self.max_iter = max_iter
+        self.distance = distance
+        self.random_state = random_state
 
     def fit(self, X):
         """
@@ -55,7 +52,7 @@ class KMedoidsFlexible(BaseEstimator, ClusterMixin, TransformerMixin):
         :param X:
         :return:
         """
-        if self.distance_ == 'precomputed':
+        if self.distance == 'precomputed':
             raise NameError('For precomputed distance use fit_predict')
         else:
             self._fit_process(X)
@@ -79,12 +76,12 @@ class KMedoidsFlexible(BaseEstimator, ClusterMixin, TransformerMixin):
         @param X:
         @return:
         """
-        if self.distance_ == 'precomputed':
+        if self.distance == 'precomputed':
             raise NameError('Cannot predict for new data with precomputed distance')
         else:
             clasif = []
             for i in range(X.shape[0]):
-                clasif.append(np.argmin(self.distance_(X[i].reshape(1, -1), self.cluster_medoids_)))
+                clasif.append(np.argmin(self.distance(X[i].reshape(1, -1), self.cluster_medoids_)))
             return clasif
 
     def _fit_process(self, X):
@@ -94,7 +91,7 @@ class KMedoidsFlexible(BaseEstimator, ClusterMixin, TransformerMixin):
         :return:
         """
 
-        if self.distance_ == 'precomputed':
+        if self.distance == 'precomputed':
             self.distance_matrix_ = X
             self.nexamp_ = int(np.sqrt(X.shape[0] * 2)) + 1
         else:  # A distance function
@@ -103,16 +100,18 @@ class KMedoidsFlexible(BaseEstimator, ClusterMixin, TransformerMixin):
             # Condensed distance matrix computation
             for i in range(self.nexamp_):
                 for j in range(i+1, self.nexamp_):
-                    self.distance_matrix_[self.sel(i, j)] = self.distance_(X[i].reshape(1, -1), X[j].reshape(1, -1))
+                    self.distance_matrix_[self.sel(i, j)] = \
+                        np.asarray(self.distance(X[i].reshape(1, -1), X[j].reshape(1, -1))).item()
 
         # TODO: Implement K-means++ initialization strategy
         # Initializes the medoids randomly
-        medoids = np.array(choice(range(self.nexamp_), self.nclusters_, replace=False), dtype=int)
+        rng = check_random_state(self.random_state)
+        medoids = np.array(rng.choice(range(self.nexamp_), self.n_clusters, replace=False), dtype=int)
         assignments = np.zeros(self.nexamp_, dtype=int)
         for j in range(self.nexamp_):
             assignments[j] = self._find_nearest_medoid(j, medoids)
 
-        for i in range(self.max_iter_):
+        for i in range(self.max_iter):
             new_medoids = self._kmedoids_iter(assignments)
 
             if np.array_equal(new_medoids, medoids):
@@ -122,7 +121,7 @@ class KMedoidsFlexible(BaseEstimator, ClusterMixin, TransformerMixin):
             for j in range(self.nexamp_):
                 assignments[j] = self._find_nearest_medoid(j, new_medoids)
 
-        if self.distance_ == 'precomputed':
+        if self.distance == 'precomputed':
             # If distance is precomputed we store the indices corresponding to the medoids
             self.cluster_medoids_ = medoids
         else:
@@ -137,12 +136,12 @@ class KMedoidsFlexible(BaseEstimator, ClusterMixin, TransformerMixin):
         :param medoids:
         :return:
         """
-        lassign = [[] for i in range(self.nclusters_)]
+        lassign = [[] for i in range(self.n_clusters)]
         for i in range(self.nexamp_):
             lassign[assignments[i]].append(i)
 
         # Compute the new medoids
-        new_medoids = np.zeros(self.nclusters_, dtype=int)
+        new_medoids = np.zeros(self.n_clusters, dtype=int)
         for i, ass in enumerate(lassign):
             mndist = np.inf
             for a1 in ass:

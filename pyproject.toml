@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kemlglearn"
+version = "0.4.4"
+description = "Machine Learning algorithms/functions, especially for clustering"
+readme = "README.md"
+license = "GPL-2.0-only"
+license-files = ["LICENSE"]
+requires-python = ">=3.8"
+authors = [
+    { name = "Javier Bejar", email = "bejar@cs.upc.edu" },
+]
+keywords = ["machine learning", "clustering", "feature selection", "time series"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.20",
+    "scipy>=1.5",
+    "scikit-learn>=1.0",
+    "joblib>=1.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+examples = ["matplotlib"]
+
+[project.urls]
+Homepage = "http://www.cs.upc.edu/~bejar"
+
+[tool.setuptools.packages.find]
+include = ["kemlglearn*"]

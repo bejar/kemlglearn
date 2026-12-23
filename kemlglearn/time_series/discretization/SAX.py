@@ -27,18 +27,13 @@ class SAX:
     """
     Sax representation of the time series
     """
-    winlen = None
-    step = None
-    wrdlen = None
-    voc = None
-    intervals = None
 
     def __init__(self, window_length=100, step=1, word_length=10, voc_size=3):
-        self.winlen = window_length
+        self.window_length = window_length
         self.step = step
-        self.wrdlen = word_length
-        self.voc = voc_size
-        self.intervals = norm.ppf(np.arange(self.voc)/float(self.voc))
+        self.word_length = word_length
+        self.voc_size = voc_size
+        self.intervals = norm.ppf(np.arange(self.voc_size)/float(self.voc_size))
 
     def transform(self, X):
         """
@@ -57,12 +52,12 @@ class SAX:
         :return: a vector with length values in the range [-voc//2,voc//2]
         """
 
-        nwin = ((X.shape[0]-self.winlen)//self.step) + 1
-        res = np.zeros((nwin, self.wrdlen))
+        nwin = ((X.shape[0]-self.window_length)//self.step) + 1
+        res = np.zeros((nwin, self.word_length))
 
         for w in range(nwin):
-            chunk = X[w*self.step: (w*self.step) + self.winlen]
-            res[w] = self._SAX_function(chunk, self.wrdlen, self.voc, self.intervals)
+            chunk = X[w*self.step: (w*self.step) + self.window_length]
+            res[w] = self._SAX_function(chunk, self.word_length, self.voc_size, self.intervals)
         return res
 
     @staticmethod
@@ -83,7 +78,7 @@ class SAX:
         :return: a vector with length values in the range [-voc//2,voc//2]
         """
         index = np.zeros(length)
-        data -= data.mean(0)
+        data = data - data.mean(0)
         data = np.nan_to_num(data / data.std(0))
         step = int(data.shape[0] / length)
         for i in range(length):

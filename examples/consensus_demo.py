@@ -17,14 +17,14 @@ test
 
 __author__ = 'bejar'
 
-from MeanPartition import MeanPartitionClustering
-from kemlglearn.datasets import cluster_generator
+from kemlglearn.cluster.consensus import MeanPartitionClustering
+from kemlglearn.datasets import make_blobs
 import matplotlib.pyplot as plt
 
-from sklearn.datasets import make_blobs, load_iris, make_circles
+from sklearn.datasets import load_iris, make_circles
 
 nc = 15
-X, y = cluster_generator(n_clusters=nc, sepval=0.2, numNonNoisy=100, numNoisy=10, rangeN=[150, 200])
+X, y = make_blobs(n_samples=[180] * nc, n_features=110, centers=nc, random_state=2)
 
 # print X[:,:-2]
 #
@@ -35,7 +35,9 @@ X, y = cluster_generator(n_clusters=nc, sepval=0.2, numNonNoisy=100, numNoisy=10
 
 
 gkm = MeanPartitionClustering(n_clusters=nc, n_components=40, n_neighbors=3, trans='spectral', cdistance='ANMI')
-res, l = gkm.fit(X, y)
+gkm.fit(X, y)
+res = gkm.embedding_
+l = gkm.partition_sources_
 
 
 fig = plt.figure()

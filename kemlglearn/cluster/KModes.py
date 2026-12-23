@@ -198,7 +198,7 @@ def k_modes(X, n_clusters, init, n_init, max_iter, verbose):
             print("Starting iterations...")
         itr = 0
         converged = False
-        cost = np.Inf
+        cost = np.inf
         while itr <= max_iter and not converged:
             itr += 1
             centroids, moves = \

@@ -42,21 +42,21 @@ class KnnImputer(TransformerMixin):
     distance: str
        distance to use to compute the neighbors ('euclidean')
     """
-    neigh = None
-    miss_val = None
-    dist = None
-    miss_ind_ = None
 
     def __init__(self, missing_values='NaN', n_neighbors=1, distance='euclidean'):
-        self.neigh = n_neighbors
-        self.miss_val = float(missing_values)
-        self.dist = distance
+        self.missing_values = missing_values
+        self.n_neighbors = n_neighbors
+        self.distance = distance
 
-    def fit(self):
+    def fit(self, X, y=None):
         """
-        does nothing
+        Nothing to fit: the imputation is computed from the data itself when
+        transforming.
 
+        :param X:
+        :return: self
         """
+        return self
 
     def _transform(self, X):
         """
@@ -68,10 +68,11 @@ class KnnImputer(TransformerMixin):
         l_miss_ex = []
         l_no_miss_ex = []
         self.miss_ind_ = []
+        miss_val = float(self.missing_values)
         for row in range(X.shape[0]):
             l_miss_att = []
             for column in range(X.shape[1]):
-                if np.isnan(X[row, column]) or  X[row, column] ==self.miss_val:
+                if np.isnan(X[row, column]) or  X[row, column] == miss_val:
                     l_miss_att.append(column)
 
             if l_miss_att:
@@ -84,11 +85,11 @@ class KnnImputer(TransformerMixin):
             raise Exception('KnnImputer: All examples have missing values')
         else:
             nomiss = X[l_no_miss_ex]
-            if nomiss.shape[0] < self.neigh:
+            if nomiss.shape[0] < self.n_neighbors:
                 raise Exception('KnnImputer: Not enough examples without missings')
             for ex, att in l_miss_ex:
                 l_sel = [s for s in range(X.shape[1]) if s not in att]
-                knn = NearestNeighbors(n_neighbors=self.neigh, metric=self.dist)
+                knn = NearestNeighbors(n_neighbors=self.n_neighbors, metric=self.distance)
                 knn.fit(nomiss[:, l_sel])
 
                 l_neigh = knn.kneighbors(X[ex][l_sel].reshape(1, -1), return_distance=False)[0]
@@ -96,6 +97,19 @@ class KnnImputer(TransformerMixin):
                     l_mean = nomiss[l_neigh, a]
                     X[ex][a] = np.mean(l_mean)
         return X
+
+    def transform(self, X, copy=True):
+        """
+        Imputes the missing values of X
+
+        :param matrix X: data matrix
+        :param bool copy: If True returns a copy of the data
+        :return:
+        """
+        if copy:
+            X = X.copy()
+
+        return self._transform(X)
 
     def fit_transform(self, X, copy=True):
         """
@@ -105,14 +119,7 @@ class KnnImputer(TransformerMixin):
         :param bool copy: If True returns a copy of the data
         :return:
         """
-        if copy:
-            y = X.copy()
-        else:
-            y = X
-
-        self._transform(y)
-
-        return y
+        return self.fit(X).transform(X, copy=copy)
 
 
 if __name__ == '__main__':

@@ -33,8 +33,6 @@ class LaplacianScore():
         - Bandwidth for the gaussian similarity kernel
     """
 
-    scores_ = None
-
 
     def __init__(self, n_neighbors=5, bandwidth=0.01, k=None):
         """
@@ -44,9 +42,9 @@ class LaplacianScore():
         @param k: number of features to select
         @return:
         """
-        self._n_neighbors = n_neighbors
-        self._bandwidth = bandwidth
-        self._k = k
+        self.n_neighbors = n_neighbors
+        self.bandwidth = bandwidth
+        self.k = k
 
     def fit(self, X):
         """
@@ -67,11 +65,11 @@ class LaplacianScore():
         :param k:
         :return:
         """
-        if self.scores_ is None:
+        if not hasattr(self, 'scores_'):
             raise Exception('Laplacian Score: Not fitted')
         else:
             l = list(enumerate(self.scores_))
-            l = sorted(l, key=itemgetter(1), reverse=True)
+            l = sorted(l, key=itemgetter(1), reverse=False)
             return [l[i][0] for i in range(k)]
 
     def fit_transform(self, X):
@@ -82,8 +80,8 @@ class LaplacianScore():
 
         self._fit_process(X)
         l = list(enumerate(self.scores_))
-        l = sorted(l, key=itemgetter(1), reverse=True)
-        lsel = [l[i][0] for i in range(self._k)]
+        l = sorted(l, key=itemgetter(1), reverse=False)
+        lsel = [l[i][0] for i in range(self.k)]
         return X[:, lsel]
 
     # Todo: implementation only with sparse matrices
@@ -98,12 +96,12 @@ class LaplacianScore():
 
         self.scores_ = np.zeros(X.shape[1])
 
-        # Similarity matrix
-        S = kneighbors_graph(X, n_neighbors=self._n_neighbors, mode='distance')
+        # Similarity matrix (Gaussian kernel on the kNN distances)
+        S = kneighbors_graph(X, n_neighbors=self.n_neighbors, mode='distance')
         S = S.toarray()
         S *= S
-        S /= self._bandwidth
-        S = -S
+        S /= self.bandwidth
+        S = np.exp(-S)
 
         ones = np.ones(X.shape[0])
 

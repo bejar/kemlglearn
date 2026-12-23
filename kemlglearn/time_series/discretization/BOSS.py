@@ -20,7 +20,6 @@ BOSS
 
 import numpy as np
 from kemlglearn.preprocessing import Discretizer
-import seaborn as sn
 from collections import Counter
 from kemlglearn.time_series.decomposition.MFT import mft
 __author__ = 'bejar'
@@ -139,7 +138,7 @@ class Boss():
         :param dseries:
         :param sampling:
         """
-        self.series = dseries
+        self.dseries = dseries
         self.sampling = sampling
         self.coefs = {}
         self.codes = {}
@@ -156,8 +155,8 @@ class Boss():
         """
 
         all_coefs = []
-        for s in self.series:
-            coefs = mft(self.series[s], self.sampling, ncoef, wsize, butfirst=self.butfirst)
+        for s in self.dseries:
+            coefs = mft(self.dseries[s], self.sampling, ncoef, wsize, butfirst=self.butfirst)
             lcoefs = []
             for i in range(coefs.shape[1]):
                 lcoefs.append(coefs[:, i].real)
@@ -198,6 +197,7 @@ class Boss():
                 nword = word(sdisc[i])
                 if nword != prevw:
                     lvoc.append(nword)
+                    prevw = nword
             self.codes[c] = Counter(lvoc)
 
             # print(c, self.codes[c])

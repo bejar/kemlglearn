@@ -32,41 +32,47 @@ class MeanPartitionClustering(BaseEstimator, ClusterMixin, TransformerMixin):
 
     def __init__(self, n_clusters, base='kmeans', n_components=10, cdistance='ANMI', trans='spectral', n_neighbors=5):
         self.n_clusters = n_clusters
-        self.cluster_centers_ = None
-        self.labels_ = None
-        self.cluster_sizes_ = None
         self.base = base
         self.n_components = n_components
         self.trans = trans
         self.cdistance = cdistance
         self.n_neighbors = n_neighbors
 
-    def fit(self, X, y):
+    def fit(self, X, y=None):
         """
-        Clusters the examples
+        Clusters the examples and obtains the consensus embedding
+
         :param X:
-        :return:
+        :param y: optional reference partition to include among the partitions
+        :return: self
         """
-        baseclust = [y]
+        baseclust = []
+        sources = []
+        if y is not None:
+            baseclust.append(y)
+            sources.append('r')
         if self.base == 'kmeans':
             km = KMeans(n_clusters=self.n_clusters, n_init=1)
-        l = ['r']
+        else:
+            raise ValueError("Base clustering '%s' is not implemented" % self.base)
 
         for i in range(self.n_components):
             km.fit(X)
             baseclust.append(km.labels_)
-            l.append('b')
+            sources.append('b')
 
-        mdist = np.zeros((self.n_components, self.n_components))
         if self.cdistance == 'ANMI':
             dfun = adjusted_mutual_info_score
         elif self.cdistance == 'ARAND':
             dfun = adjusted_rand_score
         elif self.cdistance == 'vmeasure':
             dfun = v_measure_score
+        else:
+            raise ValueError("Distance '%s' is not implemented" % self.cdistance)
 
-        for i in range(self.n_components - 1):
-            for j in range(i + 1, self.n_components):
+        mdist = np.zeros((len(baseclust), len(baseclust)))
+        for i in range(len(baseclust) - 1):
+            for j in range(i + 1, len(baseclust)):
                 mdist[i, j] = dfun(baseclust[i], baseclust[j])
                 mdist[j, i] = mdist[i, j]
 
@@ -76,7 +82,10 @@ class MeanPartitionClustering(BaseEstimator, ClusterMixin, TransformerMixin):
             embed = TSNE(metric='precomputed')
         elif self.trans == 'spectral':
             embed = SpectralEmbedding(affinity='precomputed', n_neighbors=self.n_neighbors)
+        else:
+            raise ValueError("Transform '%s' is not implemented" % self.trans)
 
-        X = embed.fit_transform(mdist)
+        self.embedding_ = embed.fit_transform(mdist)
+        self.partition_sources_ = sources
 
-        return X, l
+        return self

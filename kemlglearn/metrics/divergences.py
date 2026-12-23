@@ -29,12 +29,10 @@ def simetrized_kullback_leibler_divergence(m1, m2):
     :param m2:
     :return:
     """
-    lm1 = np.log(m1)
-    lm2 = np.log(m2)
     lquot12 = np.log(m1 / m2)
     lquot21 = np.log(m2 / m1)
-    dkl12 = lm1 * lquot12
-    dkl21 = lm2 * lquot21
+    dkl12 = m1 * lquot12
+    dkl21 = m2 * lquot21
     return dkl12.sum() + dkl21.sum()
 
 def kullback_leibler_divergence(m1, m2):
@@ -44,11 +42,8 @@ def kullback_leibler_divergence(m1, m2):
     :param m2:
     :return:
     """
-    lm1 = np.log(m1)
-    lm2 = np.log(m2)
     lquot12 = np.log(m1 / m2)
-    lquot21 = np.log(m2 / m1)
-    dkl12 = lm1 * lquot12
+    dkl12 = m1 * lquot12
 
     return dkl12.sum()
 

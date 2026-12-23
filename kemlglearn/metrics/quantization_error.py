@@ -39,10 +39,8 @@ class quantization_error(BaseEstimator):
         :param clustering: Clustering algorithm to use
         :return:
         """
-        self._maxc = maxc
-        self._clustering = clustering
-        self._fdim = None
-        self._M = None
+        self.maxc = maxc
+        self.clustering = clustering
 
     def fit(self, X):
         """
@@ -51,22 +49,22 @@ class quantization_error(BaseEstimator):
         :return:
         """
 
-        lcl = range(1, self._maxc+1)
+        lcl = range(1, self.maxc+1)
 
         logsum = np.log(lcl).sum()
-        num = self._maxc * (np.log(lcl)*np.log(lcl)).sum()
+        num = self.maxc * (np.log(lcl)*np.log(lcl)).sum()
         num -= logsum*logsum
 
         print(num)
         # compute the fractal dimension
         ldistorsion = []
-        for i in range(1, self._maxc+1):
-            cluster = KMeans(n_clusters=i, n_jobs=-1)
+        for i in range(1, self.maxc+1):
+            cluster = KMeans(n_clusters=i)
             cluster.fit(X)
             ldistorsion.append(cluster.inertia_/X.shape[0])
 
         print(ldistorsion)
-        den = self._maxc * (np.log(lcl) * np.log(ldistorsion)).sum()
+        den = self.maxc * (np.log(lcl) * np.log(ldistorsion)).sum()
         den -= (logsum * np.log(ldistorsion)).sum()
 
         print(den)
@@ -79,5 +77,6 @@ class quantization_error(BaseEstimator):
 
         self._M = np.argmin(PCF)
         print(self._M)
+        return self
 
 

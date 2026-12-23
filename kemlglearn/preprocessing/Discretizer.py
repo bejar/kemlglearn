@@ -31,7 +31,6 @@ class Discretizer(TransformerMixin):
              'frequency' bins with the same number of examples
     bins = number of bins
     """
-    intervals = None
 
     def __init__(self, method='equal', bins=2):
         self.method = method
@@ -94,7 +93,7 @@ class Discretizer(TransformerMixin):
         :param X:
         :return:
         """
-        if self.intervals is None:
+        if not hasattr(self, 'intervals'):
             raise Exception('Discretizer: Not fitted')
         if copy:
             Y = X.copy()
@@ -134,6 +133,7 @@ class Discretizer(TransformerMixin):
         :return:
         """
         self._fit(X)
+        return self
 
     def transform(self, X, copy=False):
         """

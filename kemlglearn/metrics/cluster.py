@@ -130,7 +130,7 @@ def within_scatter_matrix_score(X, labels):
         center_mask = labels == idx
         center += np.sum(X[center_mask], axis=0)
         center /= center_mask.sum()
-        dvector = euclidean_distances(X[center_mask].reshape(1, -1), center, squared=True)
+        dvector = euclidean_distances(X[center_mask], center, squared=True)
         dist += dvector.sum()
     return dist / len(labels)
 
@@ -357,7 +357,7 @@ def jeffrey_divergence_score(X, labels):
     scompact = 0.0
     for idx in llabels:
         center_mask = labels == idx
-        dvector = euclidean_distances(X[center_mask], centroids[poslabels[idx]], squared=True)
+        dvector = euclidean_distances(X[center_mask], centroids[poslabels[idx]].reshape(1, -1), squared=True)
         scompact += dvector.max()
 
     return  scompact/ssep

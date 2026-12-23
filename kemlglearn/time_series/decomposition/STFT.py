@@ -19,8 +19,8 @@ SFFT
 
 __author__ = 'bejar'
 
-import scipy
 import numpy as np
+from scipy.signal.windows import hann
 
 
 def stft(x, fftsize=1024, overlap=4, ban=0):
@@ -34,7 +34,7 @@ def stft(x, fftsize=1024, overlap=4, ban=0):
     :return:
     """
     hop = int(fftsize / overlap)
-    w = scipy.hanning(fftsize + 1)[:-1]  # better reconstruction with this trick +1)[:-1]
+    w = hann(fftsize + 1)[:-1]  # better reconstruction with this trick +1)[:-1]
     l = []
     for i in range(0, len(x) - fftsize, hop):
         v = np.fft.rfft(w * x[i:i + fftsize])

@@ -213,7 +213,7 @@ def tvdip(y, lambdas, display=1, stoptol=1e-3, maxiter=60):
         f2 = -z - l
 
         # Main optimization loop
-        s[idx] = 1
+        s[idx] = 0
 
         if display:
             print("Solving for lambda={0:5.2e}, lambda/lambda_max={1:5.2e}".format(l, l / lambdamax))
@@ -299,12 +299,9 @@ def tvdip(y, lambdas, display=1, stoptol=1e-3, maxiter=60):
         E[idx] = 0.5 * np.sum((y - xval) ** 2) + l * np.sum(np.absolute(D.dot(xval)))
 
         # We may have a close solution that does not satisfy the duality gap
-        if iters >= maxiter:
-            s[idx] = 0
-
         if display:
             if s[idx]:
-                print("Solved to precision of duality gap %5.2e") % gap
+                print("Solved to precision of duality gap %5.2e" % np.asarray(gap).item())
             else:
                 print("Max iterations exceeded - solution may be inaccurate")
 

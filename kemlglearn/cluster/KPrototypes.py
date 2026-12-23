@@ -6,7 +6,8 @@
 
 from collections import defaultdict
 import numpy as np
-from .KModes import KModes
+from .KModes import KModes, matching_dissim, get_max_value_key, \
+    move_point_cat, init_huang, init_cao
 
 
 def euclidean_dissim(a, b):
@@ -37,7 +38,7 @@ def _labels_cost(Xnum, Xcat, centroids, gamma):
     for ipoint in range(npoints):
         # Numerical cost = sum of Euclidean distances
         num_costs = euclidean_dissim(centroids[0], Xnum[ipoint])
-        cat_costs = KModes.matching_dissim(centroids[1], Xcat[ipoint])
+        cat_costs = matching_dissim(centroids[1], Xcat[ipoint])
         # Gamma relates the categorical cost to the numerical cost.
         tot_costs = num_costs + gamma * cat_costs
         clust = np.argmin(tot_costs)
@@ -54,7 +55,7 @@ def _k_prototypes_iter(Xnum, Xcat, centroids, cl_attr_sum, cl_attr_freq,
     for ipoint in range(Xnum.shape[0]):
         clust = np.argmin(
             euclidean_dissim(centroids[0], Xnum[ipoint]) +
-            gamma * KModes.matching_dissim(centroids[1], Xcat[ipoint]))
+            gamma * matching_dissim(centroids[1], Xcat[ipoint]))
         if membership[clust, ipoint]:
             # Point is already in its right place.
             continue
@@ -66,7 +67,7 @@ def _k_prototypes_iter(Xnum, Xcat, centroids, cl_attr_sum, cl_attr_freq,
         cl_attr_sum, membership = move_point_num(
             Xnum[ipoint], ipoint, clust, old_clust, cl_attr_sum,
             membership)
-        cl_attr_freq, membership = KModes.move_point_cat(
+        cl_attr_freq, membership = move_point_cat(
             Xcat[ipoint], ipoint, clust, old_clust, cl_attr_freq,
             membership)
 
@@ -82,7 +83,7 @@ def _k_prototypes_iter(Xnum, Xcat, centroids, cl_attr_sum, cl_attr_freq,
         for iattr in range(len(Xcat[ipoint])):
             for curc in (clust, old_clust):
                 centroids[1][curc, iattr] = \
-                    KModes.get_max_value_key(cl_attr_freq[curc][iattr])
+                    get_max_value_key(cl_attr_freq[curc][iattr])
 
         # In case of an empty cluster, reinitialize with a random point
         # from largest cluster.
@@ -92,10 +93,10 @@ def _k_prototypes_iter(Xnum, Xcat, centroids, cl_attr_sum, cl_attr_freq,
                 [ii for ii, ch in enumerate(membership[from_clust, :]) if ch]
             rindx = np.random.choice(choices)
 
-            cl_attr_freq, membership = move_point_num(
+            cl_attr_sum, membership = move_point_num(
                 Xnum[rindx], rindx, old_clust, from_clust, cl_attr_sum,
                 membership)
-            cl_attr_freq, membership = KModes.move_point_cat(
+            cl_attr_freq, membership = move_point_cat(
                 Xcat[rindx], rindx, old_clust, from_clust, cl_attr_freq,
                 membership)
 
@@ -137,9 +138,9 @@ def k_prototypes(X, n_clusters, gamma, init, n_init, max_iter, verbose):
             if verbose:
                 print("Init: initializing centroids")
             if init == 'Huang':
-                centroids = KModes.init_huang(Xcat, n_clusters)
+                centroids = init_huang(Xcat, n_clusters)
             elif init == 'Cao':
-                centroids = KModes.init_cao(Xcat, n_clusters)
+                centroids = init_cao(Xcat, n_clusters)
             elif init == 'random':
                 seeds = np.random.choice(range(npoints), n_clusters)
                 centroids = Xcat[seeds]
@@ -169,7 +170,7 @@ def k_prototypes(X, n_clusters, gamma, init, n_init, max_iter, verbose):
                 # Initial assignment to clusters
                 clust = np.argmin(
                     euclidean_dissim(centroids[0], Xnum[ipoint]) +
-                    gamma * KModes.matching_dissim(centroids[1], Xcat[ipoint]))
+                    gamma * matching_dissim(centroids[1], Xcat[ipoint]))
                 membership[clust, ipoint] = 1
                 # Count attribute values per cluster.
                 for iattr, curattr in enumerate(Xnum[ipoint]):
@@ -188,14 +189,14 @@ def k_prototypes(X, n_clusters, gamma, init, n_init, max_iter, verbose):
                     cl_attr_sum[ik, iattr] / sum(membership[ik, :])
             for iattr in range(ncatattrs):
                 centroids[1][ik, iattr] = \
-                    KModes.get_max_value_key(cl_attr_freq[ik][iattr])
+                    get_max_value_key(cl_attr_freq[ik][iattr])
 
         # _____ ITERATION _____
         if verbose:
             print("Starting iterations...")
         itr = 0
         converged = False
-        cost = np.Inf
+        cost = np.inf
         while itr <= max_iter and not converged:
             itr += 1
             centroids, moves = _k_prototypes_iter(

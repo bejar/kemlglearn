@@ -41,9 +41,8 @@ class Xu(BaseEstimator):
         :param clustering: Clustering algorithm to use
         :return:
         """
-        self._maxc = maxc
-        self._clustering = clustering
-        self._M = None
+        self.maxc = maxc
+        self.clustering = clustering
 
     def fit(self, X):
         """
@@ -52,13 +51,13 @@ class Xu(BaseEstimator):
         :return:
         """
 
-        lcl = range(1, self._maxc+1)
+        lcl = range(1, self.maxc+1)
 
 
         # compute the fractal dimension
         ldistorsion = []
-        for i in range(1, self._maxc+1):
-            cluster = KMeans(n_clusters=i, n_jobs=-1)
+        for i in range(1, self.maxc+1):
+            cluster = KMeans(n_clusters=i)
             cluster.fit(X)
             ldistorsion.append(within_scatter_matrix_score(X, cluster.labels_))
 
@@ -74,3 +73,4 @@ class Xu(BaseEstimator):
 
         self._M = np.argmin(PCF)
         print(self._M)
+        return self

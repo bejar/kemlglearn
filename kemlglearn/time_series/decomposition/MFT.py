@@ -50,8 +50,8 @@ def mft(series, sampling, ncoef, wsize, butfirst=False):
         ncoef += 1
     nwindows = len(series) - wsize
     # imaginary matrix for the coefficients
-    coef = np.zeros((nwindows, ncoef), dtype=np.complex)
-    dcoef = np.zeros(ncoef, dtype=np.complex)
+    coef = np.zeros((nwindows, ncoef), dtype=complex)
+    dcoef = np.zeros(ncoef, dtype=complex)
     fwsize = float(wsize)
     pi2i = 1j * 2 * np.pi
 

@@ -47,14 +47,8 @@ class SimpleConsensusClustering(BaseEstimator, ClusterMixin, TransformerMixin):
     def __init__(self, n_clusters, n_clusters_base=None, ncb_rand=False, base='kmeans', n_components=10,
                  consensus='coincidence', consensus2='kmeans'):
         self.n_clusters = n_clusters
-        if n_clusters_base is None:
-            self.n_clusters_base = n_clusters
-        else:
-            self.n_clusters_base = n_clusters_base
+        self.n_clusters_base = n_clusters_base
         self.ncb_rand = ncb_rand
-        self.cluster_centers_ = None
-        self.labels_ = None
-        self.cluster_sizes_ = None
         self.base = base
         self.n_components = n_components
         self.consensus = consensus
@@ -68,6 +62,9 @@ class SimpleConsensusClustering(BaseEstimator, ClusterMixin, TransformerMixin):
         """
         if self.consensus == 'coincidence':
             self.cluster_centers_, self.labels_ = self._fit_process_coincidence(X)
+        else:
+            raise ValueError("Consensus method '%s' is not implemented" % self.consensus)
+        return self
 
     def _process_components(self, ncl, base, X):
         """
@@ -92,8 +89,9 @@ class SimpleConsensusClustering(BaseEstimator, ClusterMixin, TransformerMixin):
         :param X:
         :return:
         """
+        nclusters_base = self.n_clusters_base if self.n_clusters_base is not None else self.n_clusters
         clabels = Parallel(n_jobs=-1)(delayed(self._process_components)(
-            self.n_clusters_base if self.ncb_rand else randint(2, self.n_clusters_base + 1),
+            nclusters_base if self.ncb_rand else randint(2, nclusters_base + 1),
             self.base,
             X) for i in range(self.n_components))
 
@@ -103,7 +101,7 @@ class SimpleConsensusClustering(BaseEstimator, ClusterMixin, TransformerMixin):
 
         coin_matrix /= self.n_components
         if self.consensus2 == 'kmeans':
-            kmc = KMeans(n_clusters=self.n_clusters, n_init='auto')
+            kmc = KMeans(n_clusters=self.n_clusters, n_init=10)
             kmc.fit(coin_matrix)
             return kmc.cluster_centers_, kmc.labels_
         elif self.consensus2 == 'spectral':

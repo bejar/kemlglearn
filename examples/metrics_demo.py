@@ -20,14 +20,14 @@ test
 __author__ = 'bejar'
 
 from sklearn.datasets import load_iris, make_blobs
-from quantization_error import quantization_error
-from Xu import Xu
-from cluster import jeffrey_divergence_score
+from kemlglearn.metrics.quantization_error import quantization_error
+from kemlglearn.metrics.Xu import Xu
+from kemlglearn.metrics.cluster import jeffrey_divergence_score
 from sklearn.cluster import KMeans
-from kemlglearn.datasets import cluster_generator
+from kemlglearn.datasets import make_blobs
 
 nc = 5
-X, y = cluster_generator(n_clusters=nc, sepval=0.2, numNonNoisy=20, numNoisy=3, rangeN=[150, 200])
+X, y = make_blobs(n_samples=500, n_features=23, centers=nc, random_state=2)
 
 #X, _ = make_blobs(n_samples=500, n_features=10, centers=5)
 

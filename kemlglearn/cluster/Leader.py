@@ -38,9 +38,6 @@ class Leader(BaseEstimator, ClusterMixin, TransformerMixin):
 
     def __init__(self, radius):
         self.radius = radius
-        self.cluster_centers_ = None
-        self.labels_ = None
-        self.cluster_sizes_ = None
 
     def num_clusters(self):
         return self.cluster_centers_.shape[0]
